@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+model Service {
+  id           String        @id @default(auto()) @map("_id") @db.ObjectId
+  name         String
+  slug         String        @unique
+  description  String
+  price        Int?
+  active       Boolean       @default(true)
+  appointments Appointment[]
+}
+
+model Appointment {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  ref             String   @unique
+  customerName    String
+  phone           String
+  email           String?
+  serviceId       String   @db.ObjectId
+  service         Service  @relation(fields: [serviceId], references: [id])
+  appointmentDate DateTime
+  appointmentTime String
+  notes           String?
+  status          String   @default("PENDING")
+  createdAt       DateTime @default(now())
+
+  @@index([appointmentDate, appointmentTime])
+}
